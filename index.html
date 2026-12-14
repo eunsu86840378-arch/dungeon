@@ -1485,7 +1485,7 @@ function infoTxt(){
  let s=`📅 ${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}|${WD[d.getDay()]}|${pad(d.getHours())}:${pad(d.getMinutes())}|📍${loc}|🧭탐색도 ${rest?0:G.explore}%|🎮: 🧪모의전|⚙️:${G.phase==='battle'?'⚔️':'💬'}\n\n`;
  s+=`${h.name}│${lvTxt()}│직업:${JOBS[G.job].n}│특성:용사의 권능 | 🟥HP: ${h.hp} | 🧠${stTxt(h)}\n`;
  s+=`💫: ${skTxt(h.sk)}│💰: ${money(G.money)}\n🗡️: ${wpn(h)}│🛡️: ${arm(h)}\n🎒: ${it||'없음'}\n\n👥 파티원\n`;
- for(const u of P().slice(1))s+=`- ${u.name} | ${emo(u.aff)}: ${u.aff} | 🟥HP: ${u.hp} | ${u.act} | 🧠${stTxt(u)} | 🗡️${wpn(u)} | 💫${skTxt(u.sk)}${u.ps&&u.ps.max?` / ${skTxt(u.ps)}`:''}\n`;
+ for(const u of P().slice(1))s+=`- ${u.name} | ${emo(u.aff)}: ${u.aff} | 🟥HP: ${u.hp} | ${u.act} | 🧠${stTxt(u)}\n  └ 🗡️${wpn(u)} | 🛡️${arm(u)} | 💫${skTxt(u.sk)}${u.ps&&u.ps.max?` / ${skTxt(u.ps)}`:''}\n`;
  if(G.merc)s+=`- ${G.merc.name} | 🤝: 임시 동료 | 🟥HP: ${G.merc.u?G.merc.u.hp:100} | ${G.merc.until}층까지 함께 싸운다\n`;
  for(const m of (G.pets||[]).filter(x=>x.hp>0))s+=`- 🌀 ${m.name} | 모르가나의 소환수 | 🟥HP: ${m.hp} | 쓰러지기 전까지 함께한다\n`;
  for(const m of (G.thralls||[]).filter(x=>x.hp>0&&!x.gone))s+=`- 💗 ${m.name} | 릴리스의 노예 | 🟥HP: ${m.hp} | 릴리스가 쓰러지기 전까지 따른다\n`;
