@@ -556,6 +556,28 @@ body.jolt #f10{animation:quake .07s steps(2) 4}
 .lgrip::before{content:"";width:46px;height:2px;border-top:2px solid #5a5274;border-bottom:2px solid #5a5274;padding-top:2px;box-sizing:content-box}
 .lgrip:hover::before,.lgrip.drag::before{border-color:#b9a8ff}
 .jb.lock,.co.lock{opacity:.35;filter:grayscale(.7)}
+
+/* INFO · BATTLE 위젯 (채팅 정보창 모습) */
+.cb.wg{background:none;border:0;box-shadow:none;padding:0;white-space:normal;word-break:keep-all;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sans-serif;line-height:1.5}
+.cb.wg::before{display:none}
+.wi,.wbt{display:flex;flex-direction:column;gap:12px;border:1px solid #3f3f46;border-radius:16px;background:#18181b;padding:16px;font-size:14px;color:#f4f4f5}
+.wbt{gap:8px;border-color:#6b3d3d;color:#d9d9de}
+.wi small,.wbt small{font-size:12px}
+.wi b,.wbt b{font-weight:700}
+.wr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.wi .mut,.wbt .mut,.wr.mut small{color:#a1a1aa}
+.wi .hi{color:#e4e4e7}.wi .amb{color:#fbbf24}.wi small.b{font-weight:700}
+.wb{width:100%;overflow:hidden;border-radius:99px;background:#52525b}.wbt .wb{background:#45454b}.wb i{display:block;border-radius:99px}
+.wx{display:flex;flex-direction:column;gap:8px;border-radius:12px;background:#27272a;padding:12px}
+.wp{display:flex;flex-direction:column;gap:6px}.wp+.wp{padding-top:10px;border-top:1px solid #3f3f46}
+.wn{border:1px solid #3f3f46;border-radius:12px;background:#27272a;padding:8px 12px;font-size:12px}
+.wn summary{font-weight:700;cursor:pointer}.wn p{margin:8px 0 0}
+.wbt .bx{display:flex;flex-direction:column;gap:8px;border-radius:12px;background:#232326;padding:12px}
+.wbt .et{font-weight:700;color:#c98a8a}.wbt .at{font-weight:700;color:#8aa5c9}
+.wbt .vs{text-align:center;font-weight:700;color:#d6a84a}
+.wbt .br{display:flex;gap:8px}.wbt .br>small{flex-shrink:0;padding:4px 0;color:#a1a1aa}
+.wbt .br>div{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:4px}
+.wbt .br span{border-radius:8px;padding:4px 8px;font-size:12px;background:#333338}
 html.mob .hero h1{font-size:clamp(46px,calc(9.5*var(--vw)),92px)}
 html.mob .hero .sub{font-size:clamp(17px,calc(2.6*var(--vw)),22px)}
 html.mob .sec>.wrap>h2{font-size:clamp(28px,calc(4.4*var(--vw)),40px)}
@@ -1620,7 +1642,35 @@ function showDice(what,r){
  const b=document.createElement('span');b.className='r';b.textContent=`🎲1d20: ${r.r}${sg(r.sum)}=${r.tot} → ${r.name}`;el.append(b);
  const dt=$('#ctabs [data-t="dice"]');if(dt){dt.disabled=false;if($('#cpan').dataset.t!=='dice')dt.classList.add('new')}
 }
-function refresh(){frSync();ezrSync();if(G)for(const u of P().concat(B?B.en:[]))if(u.code==='SPR'||u.spr)sprArm(u);const i=$('#cbi');if(i)i.textContent=infoTxt();tabSync();const b=$('#cbb');if(b){b.hidden=!B;if(B)b.textContent=battleTxt()}
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wbar=(v,h,c)=>`<div class="wb"><i style="height:${h}px;width:${Math.max(0,Math.min(100,Math.round(v)||0))}%;background:${c}"></i></div>`;
+function infoHTML(){
+ const d=G.t,h=P()[0],rest=G.phase==='rest',ex=rest?0:G.explore;
+ const loc=rest?`${G.floor}층~${G.floor+1}층 휴식처`:`${G.floor}층 ${floorName(G.floor)}`;
+ const it=Object.entries(G.items).filter(e=>e[1]>0).map(e=>`${e[0]}x${e[1]}`).concat((G.bag||[]).map(itTxt)).concat(G.eggs?[`분홍 알x${G.eggs}`]:[]).join(', ');
+ const lv=G.lv>=10?'LV.10 (MAX)':`LV.${G.lv} (${G.exp}/${G.lv*100})`;
+ let o=`<div class="wi"><div class="wr mut"><small>📅 ${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} │ ${WD[d.getDay()]} │ ${pad(d.getHours())}:${pad(d.getMinutes())}</small><small>🎮 🧪 │ ⚙️ ${G.phase==='battle'?'⚔️':'💬'}</small></div>`;
+ o+=`<div class="wr"><b>📍 ${esc(loc)}</b><small>🧭 탐색도 ${ex}%</small></div>${wbar(ex,4,'#60a5fa')}`;
+ o+=`<div class="wx"><div class="wr"><b>${esc(h.name)}</b><b class="amb">${lv}</b></div><small class="hi">직업: ${esc(JOBS[G.job].n)} │ 특성: 용사의 권능</small><small>🟥 HP ${h.hp}/100 │ 🧠 ${esc(stTxt(h))}</small>${wbar(h.hp,8,'#ef4444')}<small>💫 ${esc(skTxt(h.sk))}</small><small>🗡️ ${esc(wpn(h))} │ 🛡️ ${esc(arm(h))}</small><small>🎒 ${esc(it||'비어 있음')}</small><small class="amb">💰 ${esc(money(G.money))}</small></div>`;
+ const pt=P().slice(1).map(u=>`<div class="wp"><b>${esc(u.name)} ${emo(u.aff)} ${u.aff}</b><small>🟥 HP ${u.hp}/100 │ 🧠 ${esc(stTxt(u))}</small>${wbar(u.hp,4,'#ef4444')}<small>${esc(u.act)}</small><small class="hi">└ 🗡️ ${esc(wpn(u))} │ 🛡️ ${esc(arm(u))} │ 💫 ${esc(skTxt(u.sk))}${u.ps&&u.ps.max?` / ${esc(skTxt(u.ps))}`:''}</small></div>`);
+ if(G.merc)pt.push(`<div class="wp"><b>${esc(G.merc.name)} 🤝 임시 동료</b><small>🟥 HP ${G.merc.u?G.merc.u.hp:100}/100</small><small>${G.merc.until}층까지 함께 싸운다</small></div>`);
+ for(const m of (G.pets||[]).filter(x=>x.hp>0))pt.push(`<div class="wp"><b>🌀 ${esc(m.name)}</b><small>🟥 HP ${m.hp}/100 │ 모르가나의 소환수</small></div>`);
+ for(const m of (G.thralls||[]).filter(x=>x.hp>0&&!x.gone))pt.push(`<div class="wp"><b>💗 ${esc(m.name)}</b><small>🟥 HP ${m.hp}/100 │ 릴리스의 노예</small></div>`);
+ if(pt.length)o+=`<div class="wx"><small class="mut b">👥 파티원</small>${pt.join('')}</div>`;
+ const np=G.npc.slice(0,3);
+ if(np.length)o+=`<details class="wn"><summary>👤 등장인물 ${np.length}명</summary>${np.map(n=>`<p>${esc(n.replaceAll(' | ',' │ '))}</p>`).join('')}</details>`;
+ return o+'</div>'}
+function battleHTML(){
+ const E=alive(B.en),c=crown();const chip=a=>(a.length?a:['-']).map(x=>`<span>${esc(x)}</span>`).join('');
+ const row=(l,a)=>`<div class="br"><small>${l}</small><div>${chip(a)}</div></div>`;
+ const ch=alive(P()).filter(u=>u.st.charm);
+ const eb=E.filter(u=>u.row==='b').map(u=>`${u.name}${dot(u)}`).concat(ch.map(u=>`${u.name}(매혹)${dot(u)}`)),ef=E.filter(u=>u.row==='f').map(u=>`${u.name}${dot(u)}`);
+ const pr=r=>alive(P().concat(B.sum)).filter(u=>u.row===r&&!u.st.charm).map(u=>u.name);
+ let o='<div class="wbt"><div class="bx"><small class="et">상대 진영</small>';
+ if(c)o+=`<div class="wr"><b>👑 ${esc(c.name)}</b><small>🟥 HP ${c.hp}/100</small></div>${wbar(c.hp,8,'#b05f5f')}<small class="mut">🧠 ${c.charge?'힘을 모으는 중':c.st.stun?'행동 불가':c.hp<31?'위독':c.hp<70?'부상':'경계 중'} │ 🗡️ ${esc(c.mw?c.mw.n:'없음')}</small>`;
+ o+=row('후열',eb)+row('전열',ef)+'</div><div class="vs">⚔️ VS ⚔️</div><div class="bx">'+row('전열',pr('f'))+row('후열',pr('b'))+'<small class="at">우리팀 진영</small></div></div>';
+ return o}
+function refresh(){frSync();ezrSync();if(G)for(const u of P().concat(B?B.en:[]))if(u.code==='SPR'||u.spr)sprArm(u);const i=$('#cbi');if(i)i.innerHTML=infoHTML();tabSync();const b=$('#cbb');if(b){b.hidden=!B;if(B)b.innerHTML=battleHTML()}
  if(B)[...P(),...B.en,...B.sum].forEach(upd);else P().forEach(upd);
  SSUB.textContent=G.phase==='rest'?`${G.floor}층~${G.floor+1}층 휴식처`:`B${G.floor}F · ${floorName(G.floor)} · ${lvTxt()}`}
 function log(t,c=''){sayN++;const l=$('#slog');if(!l)return;const p=document.createElement('p');p.textContent=t;if(c)p.className=c;l.append(p);l.scrollTop=l.scrollHeight;while(l.children.length>120)l.firstChild.remove()}
@@ -1629,7 +1679,7 @@ function banner(t,red){const b=$('#bnr');if(!b)return;b.innerHTML=`<b class="${r
 /* ---------- 무대 ---------- */
 function layout(){
  SV.scrollTop=0;V.innerHTML='<div class="sgrid"><div><div class="stage" id="stg"><canvas class="bg"></canvas><div class="shade"></div><div class="sfl" id="sfl"></div><div class="labs" id="labs"></div><div class="banner" id="bnr"></div></div><div class="cmd" id="cmd"></div><div class="slog" id="slog" title="눌러서 펼치기/접기"></div><div class="lgrip" id="lgrip" title="끌어서 로그 크기 조절 · 더블클릭하면 원래대로"></div></div>'+
- '<div id="cpan" data-t="info"><div class="ctabs" id="ctabs"><button type="button" data-t="info">INFO</button><button type="button" data-t="battle">BATTLE</button><button type="button" data-t="dice">DICE</button></div><div class="cb dice" id="cbd" data-h="```DICE" hidden></div><div class="cb battle" id="cbb" data-h="```BATTLE" hidden></div><div class="cb info" id="cbi" data-h="```INFO"></div><p class="snote">INFO · BATTLE · DICE 칸은 봇이 실제로 출력하는 형식 그대로예요.</p></div></div>';
+ '<div id="cpan" data-t="info"><div class="ctabs" id="ctabs"><button type="button" data-t="info">INFO</button><button type="button" data-t="battle">BATTLE</button><button type="button" data-t="dice">DICE</button></div><div class="cb dice" id="cbd" data-h="```DICE" hidden></div><div class="cb battle wg" id="cbb" hidden></div><div class="cb info wg" id="cbi"></div><p class="snote">INFO · BATTLE은 채팅에 뜨는 정보창 위젯 모습 그대로, DICE는 봇이 출력하는 형식 그대로예요.</p></div></div>';
  $('#ctabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('#cpan').dataset.t=b.dataset.t;b.classList.remove('new');tabSync()};
  $('#slog').onclick=()=>{if(isMob()){$('#slog').style.height='';$('#slog').classList.toggle('big')}};bindGrip();
 }
